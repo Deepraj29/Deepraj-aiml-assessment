@@ -16,6 +16,9 @@ from config import (
     API_PORT,
     CONFIDENCE_HIGH_THRESHOLD,
     CONFIDENCE_MEDIUM_THRESHOLD,
+    EXPLANATION_HIGH_THRESHOLD,
+    EXPLANATION_MEDIUM_THRESHOLD,
+    EXPLANATION_SIGNAL_THRESHOLDS,
     MODEL_PATH,
     RISK_LOW_THRESHOLD,
     RISK_MEDIUM_THRESHOLD,
@@ -92,6 +95,24 @@ class PredictionOutput(BaseModel):
     risk_level: Literal["low", "medium", "high"]
 
 
+class ExplanationInput(BaseModel):
+    """Request body for /explain."""
+
+    conversion_probability: float = Field(..., ge=0, le=1)
+    evaluation_events: int = Field(0, ge=0)
+    session_count: int = Field(0, ge=0)
+    total_interactions: int = Field(0, ge=0)
+    contact_form_submits: int = Field(0, ge=0)
+    return_visits: int = Field(0, ge=0)
+    time_spent_minutes: float = Field(0, ge=0)
+
+
+class ExplanationOutput(BaseModel):
+    """Response body for /explain."""
+
+    summary: str
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
     request: Request, exc: RequestValidationError
@@ -140,6 +161,45 @@ def run_prediction(input_data: PredictionInput) -> float:
     return probability
 
 
+def generate_explanation(data: ExplanationInput) -> str:
+    """Build a rule-based explanation from top engagement signals."""
+    thresholds = EXPLANATION_SIGNAL_THRESHOLDS
+    signals: list[str] = []
+
+    if data.contact_form_submits > 0:
+        signals.append("submitted a contact form")
+    if data.evaluation_events >= thresholds["evaluation_events"]:
+        signals.append("reached evaluation-stage funnel steps")
+    if data.session_count >= thresholds["session_count"]:
+        signals.append("returned for multiple sessions")
+    if data.return_visits >= thresholds["return_visits"]:
+        signals.append("showed repeat visit behavior")
+    if data.total_interactions >= thresholds["total_interactions"]:
+        signals.append("explored extensively across the site")
+    if data.time_spent_minutes >= thresholds["time_spent_minutes"]:
+        signals.append("spent significant time on site")
+
+    prob = data.conversion_probability
+    if prob >= EXPLANATION_HIGH_THRESHOLD:
+        tone = "high purchase intent"
+    elif prob >= EXPLANATION_MEDIUM_THRESHOLD:
+        tone = "moderate conversion potential"
+    else:
+        tone = "early-stage engagement"
+
+    if signals:
+        engagement = "strong" if prob >= CONFIDENCE_HIGH_THRESHOLD else "developing"
+        return (
+            f"This lead demonstrates {tone}. Key signals include: {', '.join(signals)}. "
+            f"Engagement metrics indicate {engagement} product interest."
+        )
+
+    return (
+        f"This lead shows {tone} with limited high-intent actions so far. "
+        "Recommend nurturing with case studies and targeted outreach before sales contact."
+    )
+
+
 @app.get("/")
 async def health_check() -> dict:
     """Return service health status and loaded model metadata."""
@@ -148,7 +208,7 @@ async def health_check() -> dict:
         "model_loaded": artifact is not None,
         "model_name": artifact.get("model_name") if artifact else None,
         "features": artifact.get("feature_columns") if artifact else [],
-        "endpoints": ["/predict", "/docs"],
+        "endpoints": ["/predict", "/explain", "/docs"],
     }
 
 
@@ -169,6 +229,18 @@ async def predict(input_data: PredictionInput) -> PredictionOutput:
         confidence=get_confidence(probability),
         risk_level=get_risk_level(probability),
     )
+
+
+@app.post("/explain", response_model=ExplanationOutput)
+async def explain(input_data: ExplanationInput) -> ExplanationOutput:
+    """Generate a human-readable explanation for a conversion prediction."""
+    try:
+        summary = generate_explanation(input_data)
+    except Exception as exc:
+        logger.exception("Explanation failed")
+        raise HTTPException(status_code=500, detail="Explanation failed") from exc
+
+    return ExplanationOutput(summary=summary)
 
 
 if __name__ == "__main__":
