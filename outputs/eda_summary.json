@@ -1,0 +1,112 @@
+{
+  "leads_shape": [
+    2045,
+    21
+  ],
+  "interactions_shape": [
+    40000,
+    36
+  ],
+  "conversion_rate": 0.2357,
+  "converted_count": 482,
+  "unique_sessions": 10039,
+  "date_range": [
+    "2026-01-02 20:23:57",
+    "2026-07-01 00:00:00"
+  ],
+  "future_timestamps": 50,
+  "invalid_scroll_rows": 95,
+  "duplicate_lead_ids": 20,
+  "leads_missing_interactions": 82,
+  "source_conversion": [
+    {
+      "source": "Instagram",
+      "count": 204,
+      "rate": 0.08823529411764706
+    },
+    {
+      "source": "Facebook",
+      "count": 310,
+      "rate": 0.17419354838709677
+    },
+    {
+      "source": "Email Campaign",
+      "count": 141,
+      "rate": 0.2198581560283688
+    },
+    {
+      "source": "Organic Search",
+      "count": 105,
+      "rate": 0.23809523809523808
+    },
+    {
+      "source": "Direct",
+      "count": 204,
+      "rate": 0.25980392156862747
+    },
+    {
+      "source": "Google",
+      "count": 510,
+      "rate": 0.2607843137254902
+    },
+    {
+      "source": "Referral",
+      "count": 167,
+      "rate": 0.2634730538922156
+    },
+    {
+      "source": "LinkedIn",
+      "count": 404,
+      "rate": 0.3069306930693069
+    }
+  ],
+  "segment_conversion": [
+    {
+      "behavioral_segment": "High Intent",
+      "count": 414,
+      "rate": 0.6570048309178744
+    },
+    {
+      "behavioral_segment": "Researcher",
+      "count": 284,
+      "rate": 0.30985915492957744
+    },
+    {
+      "behavioral_segment": "Engaged Explorer",
+      "count": 612,
+      "rate": 0.1830065359477124
+    },
+    {
+      "behavioral_segment": "Fast Converter",
+      "count": 133,
+      "rate": 0.06015037593984962
+    },
+    {
+      "behavioral_segment": "Window Shopper",
+      "count": 602,
+      "rate": 0.0033222591362126247
+    }
+  ],
+  "converter_engagement": {
+    "sessions": {
+      "Non-Converter": 4.061444969615125,
+      "Converter": 8.740663900414937
+    },
+    "pricing_views": {
+      "Non-Converter": 0.8602295746117489,
+      "Converter": 3.404564315352697
+    },
+    "demo_requests": {
+      "Non-Converter": 0.0,
+      "Converter": 0.5269709543568465
+    },
+    "time_spent_minutes": {
+      "Non-Converter": 2186.9588116137743,
+      "Converter": 5683.948132780083
+    },
+    "return_visits": {
+      "Non-Converter": 12.559756920999325,
+      "Converter": 32.81742738589212
+    }
+  }
+}
