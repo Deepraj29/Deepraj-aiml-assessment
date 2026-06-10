@@ -1,0 +1,22 @@
+{
+  "top_features": [
+    "evaluation_events",
+    "time_spent_minutes",
+    "return_visits",
+    "max_session_duration",
+    "total_interactions",
+    "avg_session_duration",
+    "session_count",
+    "contact_form_submits"
+  ],
+  "importance_scores": [
+    0.1389541600069401,
+    0.08601460208127076,
+    0.08113405182916875,
+    0.07698156647235975,
+    0.0720336597081626,
+    0.06772039180087365,
+    0.06116753491796105,
+    0.0423717684673388
+  ]
+}
